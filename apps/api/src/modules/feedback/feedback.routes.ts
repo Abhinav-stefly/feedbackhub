@@ -9,6 +9,8 @@ import { addComment, listComments } from './comment.service.js';
 import { getFeedbackAccess } from './feedback.access.js';
 import { commentSchema, updateFeedbackSchema } from './feedback.schemas.js';
 import { assertProjectActive, setFeedbackArchived, updateFeedback } from './feedback.service.js';
+import { updateNoteSchema } from './update.schemas.js';
+import { addUpdate, listUpdates } from './update.service.js';
 
 /** Routes for ONE feedback item: /api/feedback/:feedbackId (and its comments). */
 export function createFeedbackRouter({
@@ -77,5 +79,23 @@ export function createFeedbackRouter({
     res.status(201).json({ comment });
   });
 
+  // ---- public updates: short notes that CUSTOMERS see (only while the item is public) ----
+
+  router.get('/:feedbackId/updates', async (req, res) => {
+    const { feedback } = await access(req); // any member may read
+    res.json({
+      updates: await listUpdates(prisma, feedback.id),
+      // Handy for the dashboard: will customers actually see these notes right now?
+      visibleToPublic: feedback.isPublic && feedback.archivedAt === null,
+    });
+  });
+
+  router.post('/:feedbackId/updates', async (req, res) => {
+    const { feedback, role, projectArchived } = await access(req);
+    assertCan(role, 'feedback:publicUpdate');
+    const { body } = parse(updateNoteSchema, req.body);
+    assertProjectActive(projectArchived);
+    res.status(201).json({ update: await addUpdate(prisma, feedback.id, body) });
+  });
   return router;
 }

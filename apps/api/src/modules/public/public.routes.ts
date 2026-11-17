@@ -14,7 +14,7 @@ import {
   submitFeedback,
 } from './public.service.js';
 import { hashVoterId, optionalVoterId, requireVoterId } from './voter.js';
-
+import { getPublicItem, getRoadmap } from './roadmap.service.js';
 const MINUTE = 60_000;
 
 export const DEFAULT_PUBLIC_LIMITS: PublicLimits = {
@@ -82,6 +82,28 @@ export function createPublicRouter({
     res.json(result);
   });
 
+  // The public roadmap: items grouped by status. The same for every visitor, so it may be cached briefly.
+  router.get('/projects/:publicKey/roadmap', readLimiter, async (req, res) => {
+    const project = await findPublicProject(prisma, req.params.publicKey);
+    requirePublicBoard(project);
+    res.set('Cache-Control', 'public, max-age=30');
+    res.json(await getRoadmap(prisma, project.id));
+  });
+
+  // One public item with all its updates (what a roadmap card links to).
+  router.get('/projects/:publicKey/feedback/:feedbackId', readLimiter, async (req, res) => {
+    const project = await findPublicProject(prisma, req.params.publicKey);
+    requirePublicBoard(project);
+    const feedbackId = parseId(req.params.feedbackId);
+    const voterId = optionalVoterId(req);
+    const item = await getPublicItem(
+      prisma,
+      project.id,
+      feedbackId,
+      voterId ? hashVoterId(voterId) : undefined,
+    );
+    res.json({ item });
+  });
   router.put('/projects/:publicKey/feedback/:feedbackId/vote', voteLimiter, async (req, res) => {
     const project = await findPublicProject(prisma, req.params.publicKey);
     requirePublicBoard(project);

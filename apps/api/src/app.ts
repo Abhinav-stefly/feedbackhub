@@ -13,6 +13,8 @@ import { createProjectsRouter } from './modules/projects/project.routes.js';
 import { createWorkspacesRouter } from './modules/workspaces/workspaces.routes.js';
 import { createCommentsRouter } from './modules/feedback/comment.routes.js';
 import { createFeedbackRouter } from './modules/feedback/feedback.routes.js';
+import { createUpdatesRouter } from './modules/feedback/update.routes.js';
+
 export interface PublicLimits {
   submit: { windowMs: number; limit: number };
   vote: { windowMs: number; limit: number };
@@ -87,6 +89,7 @@ export function createApp(deps: AppDependencies) {
   app.use('/api/projects', dashboardCors, createProjectsRouter({ prisma, config }));
   app.use('/api/feedback', dashboardCors, createFeedbackRouter({ prisma, config }));
   app.use('/api/comments', dashboardCors, createCommentsRouter({ prisma, config }));
+  app.use('/api/updates', dashboardCors, createUpdatesRouter({ prisma, config }));
   app.use(notFoundHandler);
   app.use(errorHandler); // must be registered LAST
 

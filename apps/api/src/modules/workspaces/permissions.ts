@@ -21,6 +21,7 @@ const PERMISSIONS = {
   'feedback:publish': ['OWNER', 'ADMIN'], // show or hide an item on the public board
   'feedback:archive': ['OWNER', 'ADMIN'],
   'comment:moderate': ['OWNER', 'ADMIN'], // delete somebody else's comment
+  'feedback:publicUpdate': ['OWNER', 'ADMIN'], // post or delete public update notes
 } as const satisfies Record<string, readonly WorkspaceRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

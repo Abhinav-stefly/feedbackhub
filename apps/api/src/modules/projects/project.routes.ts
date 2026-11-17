@@ -10,7 +10,8 @@ import { getProjectAccess } from '../workspaces/access.js';
 import { assertCan } from '../workspaces/permissions.js';
 import { updateProjectSchema } from './project.schemas.js';
 import { setArchived, updateProject } from './project.service.js';
-
+import { analyticsQuerySchema } from '../analytics/analytics.schemas.js';
+import { getAnalytics } from '../analytics/analytics.service.js';
 /** Routes that address ONE project directly: /api/projects/:projectId */
 export function createProjectsRouter({
   prisma,
@@ -42,7 +43,16 @@ export function createProjectsRouter({
     const query = parse(listFeedbackQuerySchema, req.query);
     res.json(await listFeedback(prisma, project.id, query));
   });
-
+  // Numbers for the team's dashboard, computed live from the database.
+  router.get('/:projectId/analytics', async (req, res) => {
+    const { project } = await getProjectAccess(
+      prisma,
+      getUser(req).id,
+      parseId(req.params.projectId),
+    );
+    const { days } = parse(analyticsQuerySchema, req.query);
+    res.json(await getAnalytics(prisma, project.id, days));
+  });
   router.patch('/:projectId', async (req, res) => {
     const { project, role } = await getProjectAccess(
       prisma,

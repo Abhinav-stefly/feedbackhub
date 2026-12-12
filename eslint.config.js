@@ -15,7 +15,7 @@ export default tseslint.config(
   },
   {
     // Browser code: the widget itself, and the callbacks the e2e tests run inside the page.
-    files: ['packages/widget/**/*.ts', 'e2e/**/*.ts'],
+    files: ['packages/widget/**/*.ts', 'e2e/**/*.ts', 'apps/web/**/*.{ts,tsx}'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 );

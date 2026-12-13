@@ -8,6 +8,7 @@ import { Alert, Badge, Button, Card, Field, PageHeader, Spinner } from '../compo
 import { api, describeError, fieldErrors } from '../lib/api';
 import { useProject } from '../lib/queries';
 import { isAdmin, isOwner, type Project, type Role } from '../lib/types';
+import { ProjectTabs } from '../components/ProjectTabs';
 
 function useLoadedProject() {
   const { projectId = '' } = useParams();
@@ -27,12 +28,15 @@ function Missing({ error }: { error: unknown }) {
 
 function Breadcrumb({ project, current }: { project: Project; current: string }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 text-sm text-slate-600">
-      <Link to={`/app/workspaces/${project.workspaceId}`} className="underline">
-        Workspace
-      </Link>{' '}
-      / <span>{project.name}</span> / <span aria-current="page">{current}</span>
-    </nav>
+    <>
+      <nav aria-label="Breadcrumb" className="mb-4 text-sm text-slate-600">
+        <Link to={`/app/workspaces/${project.workspaceId}`} className="underline">
+          Workspace
+        </Link>{' '}
+        / <span>{project.name}</span> / <span aria-current="page">{current}</span>
+      </nav>
+      <ProjectTabs project={project} current={current === 'Settings' ? 'settings' : 'install'} />
+    </>
   );
 }
 

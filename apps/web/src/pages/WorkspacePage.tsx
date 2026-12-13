@@ -112,7 +112,7 @@ function ProjectsSection({ workspaceId, role }: { workspaceId: string; role: Rol
             >
               <div className="flex items-center gap-2">
                 <Link
-                  to={`/app/projects/${project.id}/settings`}
+                  to={`/app/projects/${project.id}/feedback`}
                   className="font-medium text-indigo-700 hover:underline"
                 >
                   {project.name}
@@ -122,7 +122,19 @@ function ProjectsSection({ workspaceId, role }: { workspaceId: string; role: Rol
                   <Badge tone="green">Public roadmap</Badge>
                 )}
               </div>
-              <div className="flex gap-3 text-sm">
+              <div className="flex flex-wrap gap-3 text-sm">
+                <Link
+                  to={`/app/projects/${project.id}/feedback`}
+                  className="text-slate-700 underline"
+                >
+                  Inbox
+                </Link>
+                <Link
+                  to={`/app/projects/${project.id}/analytics`}
+                  className="text-slate-700 underline"
+                >
+                  Analytics
+                </Link>
                 <Link
                   to={`/app/projects/${project.id}/install`}
                   className="text-slate-700 underline"

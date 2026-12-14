@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -5,7 +6,6 @@ on:
   push:
     branches: [main]
 
-# A newer push to the same branch cancels the older, now-pointless run.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -18,8 +18,9 @@ env:
 jobs:
   check:
     name: Lint, types, tests, build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
+
     services:
       postgres:
         image: postgres:16-alpine
@@ -34,14 +35,16 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - run: npm ci
-      # The Prisma client is generated code (not committed), so create it first.
       - run: npm run db:generate -w @feedbackhub/api
       - run: npm run format:check
       - run: npm run lint
@@ -52,8 +55,9 @@ jobs:
   e2e:
     name: Real-browser tests
     needs: check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
+
     services:
       postgres:
         image: postgres:16-alpine
@@ -68,17 +72,24 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - run: npm ci
       - run: npm run db:generate -w @feedbackhub/api
       - run: npm run db:deploy -w @feedbackhub/api
-      - run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
       - run: npm run e2e
+
       - name: Keep the Playwright report if something failed
         if: failure()
         uses: actions/upload-artifact@v4

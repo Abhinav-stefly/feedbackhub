@@ -86,7 +86,7 @@ jobs:
       - run: npm run db:deploy -w @feedbackhub/api
 
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: npm exec -- playwright install --with-deps chromium
 
       - run: npm run e2e
 

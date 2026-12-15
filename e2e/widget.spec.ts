@@ -32,19 +32,19 @@ test.beforeAll(async () => {
     baseURL: API,
     extraHTTPHeaders: { Origin: 'http://localhost:5173' },
   });
-  const ok = async (res: Awaited<ReturnType<typeof owner.post>>) => {
+  const ok = async <T = unknown>(res: Awaited<ReturnType<typeof owner.post>>): Promise<T> => {
     expect(res.status(), await res.text()).toBeLessThan(300);
-    return res.json();
+    return (await res.json()) as T;
   };
   await ok(
     await owner.post('/api/auth/register', {
       data: { email: 'owner@shop.example', password: 'a-long-password-123', name: 'Owner' },
     }),
   );
-  const { workspace } = await ok(
+  const { workspace } = await ok<{ workspace: { id: string } }>(
     await owner.post('/api/workspaces', { data: { name: 'Acme Shop' } }),
   );
-  const { project } = await ok(
+  const { project } = await ok<{ project: { id: string; publicKey: string } }>(
     await owner.post(`/api/workspaces/${workspace.id}/projects`, { data: { name: 'Webshop' } }),
   );
   await ok(await owner.patch(`/api/projects/${project.id}`, { data: { roadmapPublic: true } }));

@@ -246,13 +246,14 @@ export function InstallPage() {
   if (query.error || !query.data) return <Missing error={query.error} />;
   const { project } = query.data;
 
+  // When the dashboard is served by the real server, widget.js lives at the same address,
+  // and the widget talks to the server it was loaded from, so no other setting is needed.
+  const host = import.meta.env.PROD ? window.location.origin : 'https://YOUR-HOST';
   const snippet = `<script
-  src="https://YOUR-WIDGET-HOST/widget.js"
+  src="${host}/widget.js"
   data-project-key="${project.publicKey}"
-  data-api-url="https://YOUR-API-HOST"
   defer
 ></script>`;
-
   return (
     <>
       <Breadcrumb project={project} current="Install widget" />
@@ -284,8 +285,16 @@ export function InstallPage() {
             <CopyButton text={snippet} label="Copy snippet" />
           </div>
           <p className="mt-3 text-sm text-slate-600">
-            Replace <code>YOUR-WIDGET-HOST</code> with where you host <code>widget.js</code> and{' '}
-            <code>YOUR-API-HOST</code> with your API address.
+            {import.meta.env.PROD ? (
+              <>
+                The widget talks to the same server it is loaded from, so no other setting is
+                needed.
+              </>
+            ) : (
+              <>
+                Replace <code>YOUR-HOST</code> with the address of your deployed FeedbackHub.
+              </>
+            )}
           </p>
         </Card>
 

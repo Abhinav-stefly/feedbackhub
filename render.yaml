@@ -1,0 +1,28 @@
+# Render "Blueprint": describes the one web service. Render reads this file from your repository.
+services:
+  - type: web
+    name: feedbackhub
+    runtime: node
+    plan: free
+    # Install everything (build tools are devDependencies), create the Prisma client,
+    # build the API + dashboard + widget, then apply any new database migrations.
+    buildCommand: npm ci --include=dev && npm run db:generate -w @feedbackhub/api && npm run build && npm run db:deploy -w @feedbackhub/api
+    startCommand: node apps/api/dist/server.js
+    # Liveness only (does not touch the database), so a sleeping database never marks the app unhealthy.
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: NODE_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: WEB_DIST_DIR
+        value: apps/web/dist
+      - key: WIDGET_DIST_DIR
+        value: packages/widget/dist
+      # Secrets and per-deployment values: Render asks you for these in its dashboard.
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false

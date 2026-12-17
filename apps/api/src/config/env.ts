@@ -11,6 +11,19 @@ const envSchema = z.object({
   // Normalised to just scheme://host:port, so a trailing slash can't break origin checks.
   WEB_ORIGIN: z.url().transform((value) => new URL(value).origin),
   DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'must start with postgresql://'),
+
+  // ---- production hosting (all optional) ----
+  /** Folder with the built dashboard. When set, this server also serves the website. */
+  WEB_DIST_DIR: z.string().min(1).optional(),
+  /** Folder with the built widget. When set, this server serves /widget.js. */
+  WIDGET_DIST_DIR: z.string().min(1).optional(),
+  /** How many proxies sit between the internet and this server (hosting platforms usually add 1). */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  /** Temporary diagnostic: log the client IP the server sees. IPs are personal data, so switch it off again. */
+  LOG_CLIENT_IP: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 export type Env = z.infer<typeof envSchema>;
